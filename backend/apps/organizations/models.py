@@ -3,6 +3,13 @@ from django.db import models
 from django.utils.text import slugify
 
 
+PLAN_MAX_STAFF = {
+    'FREE': 3,
+    'PRO': 25,
+    'ENTERPRISE': 100,
+}
+
+
 class Organization(models.Model):
     class Plan(models.TextChoices):
         FREE = 'FREE', 'Free'
@@ -40,6 +47,9 @@ class Organization(models.Model):
         ]
 
     def save(self, *args, **kwargs):
+        if self.max_staff is None:
+            self.max_staff = PLAN_MAX_STAFF.get(self.plan, 3)
+
         if not self.slug:
             base_slug = slugify(self.name) or 'organization'
             slug = base_slug
